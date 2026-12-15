@@ -1,0 +1,263 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Thank you Manya</title>
+<meta name="claude:search" content="An animated thank-you card that slides out of a periwinkle envelope with a gold lining. Painted flowers, leaves and gold slivers bloom and sway around a handwritten note. Tap the envelope to replay it. Greeting card, e-card.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=La+Belle+Aurore&family=Jost:wght@400;500&display=swap">
+<style>
+  /* Layout: one centered scene. The card rises out of an open envelope, flowers bloom then sway. */
+  :root {
+    --bg: #f9efc2;
+    --env-back: #5b73b8;
+    --env-flap: #7f95d6;
+    --env-left: #7a90d4;
+    --env-right: #7088cc;
+    --env-bottom: #8aa0de;
+    --env-line: rgba(255,255,255,.28);
+    --floor: rgba(90,75,20,.16);
+    --ink: #3a2f12;
+    --btn-bg: rgba(255,255,255,.55);
+    --btn-fg: #3b4a85;
+    --btn-bd: #8a9ee0;
+    --font-title: "Jost", "Futura", "Century Gothic", sans-serif;
+    --font-note: "La Belle Aurore", "Snell Roundhand", "Apple Chancery", "Segoe Script", cursive;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #262341; --env-back: #4a5fa3; --env-flap: #6b82c8; --env-left: #6a80c6; --env-right: #6076bb;
+      --env-bottom: #7a90d4; --floor: rgba(0,0,0,.35); --ink: #f3e9c4;
+      --btn-bg: rgba(255,255,255,.08); --btn-fg: #cfd8ff; --btn-bd: #6f84cf; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #262341; --env-back: #4a5fa3; --env-flap: #6b82c8; --env-left: #6a80c6; --env-right: #6076bb;
+    --env-bottom: #7a90d4; --floor: rgba(0,0,0,.35); --ink: #f3e9c4;
+    --btn-bg: rgba(255,255,255,.08); --btn-fg: #cfd8ff; --btn-bd: #6f84cf; color-scheme: dark;
+  }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--ink);
+    padding-block: 12px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    font-family: var(--font-title);
+  }
+  #scene { width: min(100%, 520px, 78vh); height: auto; display: block; cursor: pointer; overflow: visible; }
+  button {
+    font: 500 15px/1 var(--font-title); letter-spacing: .08em; text-transform: uppercase;
+    background: var(--btn-bg); color: var(--btn-fg); border: 1.5px solid var(--btn-bd);
+    padding: 11px 22px; border-radius: 999px; cursor: pointer;
+  }
+  button:focus-visible, #scene:focus-visible { outline: 3px solid var(--btn-fg); outline-offset: 3px; }
+
+  .title { font-family: var(--font-title); font-weight: 400; font-size: 31px; letter-spacing: .09em; }
+  .note { font-family: var(--font-note); font-weight: 400; font-size: 17px; fill: #34406a; }
+  .sig { font-size: 21px; }
+
+  /* Animation: base styles are the finished scene; keyframes only describe where things start. */
+  .flap-closed { transform: scaleY(0); transform-origin: 240px 430px; }
+  .flap-open { transform-origin: 240px 430px; }
+  .sway { transform-origin: 0 0; animation: sway 4.2s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+  .shimmer { animation: shimmer 3s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+  .huff { transform-origin: 0 0; animation: huff 2s ease-in-out infinite; }
+  @keyframes huff { 0%, 55%, 100% { transform: rotate(0); } 60%, 70%, 80% { transform: rotate(-9deg); } 65%, 75%, 85% { transform: rotate(9deg); } 90% { transform: rotate(0); } }
+  @keyframes sway { from { transform: rotate(-4.5deg); } to { transform: rotate(4.5deg); } }
+  @keyframes shimmer { from { opacity: .72; } to { opacity: 1; } }
+
+  .go .flap-closed { animation: closeFlap 1.5s cubic-bezier(.6,0,.4,1) both; }
+  .go .flap-open { animation: openFlap 1.5s cubic-bezier(.6,0,.4,1) backwards; }
+  .go .rise { animation: rise 1.9s cubic-bezier(.22,.9,.3,1) 1.3s backwards; }
+  .go .bloom { transform-origin: 0 0; animation: bloom .9s cubic-bezier(.3,1.6,.5,1) calc(2.6s + var(--i, 0) * 70ms) backwards; }
+  .go .env-bob { animation: bob .6s ease-out .9s backwards; }
+  @keyframes closeFlap { 0%, 25% { transform: scaleY(1); } 55%, 100% { transform: scaleY(0); } }
+  @keyframes openFlap { 0%, 45% { transform: scaleY(0); } 100% { transform: scaleY(1); } }
+  @keyframes rise { from { transform: translateY(500px); } }
+  @keyframes bloom { from { transform: scale(0) rotate(-25deg); } }
+  @keyframes bob { 0% { transform: translateY(0); } 40% { transform: translateY(-6px); } 100% { transform: translateY(0); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sway, .shimmer, .huff, .go .flap-closed, .go .flap-open, .go .rise, .go .bloom, .go .env-bob { animation: none; }
+  }
+</style>
+
+<svg id="scene" viewBox="0 0 480 700" role="img" tabindex="0"
+     aria-label="A periwinkle envelope with a thank-you card sliding out. The card reads: Thank you so much. Dear Manya, thank you for taking such good care of Riya's stupid brain, and for stopping her before she could make yet another silly mistake (gi-ri-blah). You are a lifesaver, and she is very lucky to have you! With love, Apu di.">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e9c466"/><stop offset=".45" stop-color="#b98a26"/>
+      <stop offset=".7" stop-color="#e8c36a"/><stop offset="1" stop-color="#a97a1c"/>
+    </linearGradient>
+    <linearGradient id="goldLining" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9ac47"/><stop offset=".5" stop-color="#f0d27f"/><stop offset="1" stop-color="#c79a35"/>
+    </linearGradient>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#3a2f12" flood-opacity=".22"/>
+    </filter>
+    <filter id="paper" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 .55  0 0 0 0 .5  0 0 0 0 .4  0 0 0 .09 0"/>
+    </filter>
+    <clipPath id="cardClip"><rect x="76" y="76" width="328" height="428"/></clipPath>
+    <clipPath id="clipAbove"><rect x="-20" y="-20" width="520" height="665"/></clipPath>
+  </defs>
+
+  <ellipse cx="240" cy="660" rx="215" ry="18" fill="var(--floor)"/>
+
+  <g class="env-bob">
+    <!-- back of envelope -->
+    <rect x="40" y="430" width="400" height="220" fill="var(--env-back)"/>
+
+    <!-- open flap, seen from inside -->
+    <g class="flap-open">
+      <polygon points="40,430 440,430 240,250" fill="var(--env-flap)" stroke="var(--env-flap)" stroke-width="6" stroke-linejoin="round"/>
+      <polygon points="62,430 418,430 240,282" fill="url(#goldLining)"/>
+    </g>
+
+    <!-- the card -->
+    <g clip-path="url(#clipAbove)">
+      <g transform="rotate(-2 240 280)">
+        <g class="rise">
+          <rect x="70" y="70" width="340" height="440" rx="3" fill="#fbf8f1" filter="url(#soft)"/>
+          <rect x="70" y="70" width="340" height="440" rx="3" filter="url(#paper)"/>
+          <g id="flowers" clip-path="url(#cardClip)"></g>
+          <text class="title" text-anchor="middle" fill="url(#gold)" x="240" y="168">THANK YOU</text>
+          <text class="title" text-anchor="middle" fill="url(#gold)" x="240" y="206">SO MUCH</text>
+          <g class="note" text-anchor="middle">
+            <text x="240" y="250">Dear Manya,</text>
+            <text x="240" y="270">Thank you for taking such good</text>
+            <text id="brainLine" x="240" y="290">care of Riya's stupid brain</text>
+            <text x="240" y="310">and for stopping her before she</text>
+            <text x="240" y="330">could make yet another silly</text>
+            <text x="240" y="350">mistake (gi-ri-blah). You are</text>
+            <text x="240" y="370">a lifesaver, and she is very</text>
+            <text x="240" y="390">lucky to have you!</text>
+            <text class="sig" x="300" y="418">With love, Apu di</text>
+          </g>
+        </g>
+      </g>
+    </g>
+
+    <!-- front pocket -->
+    <g filter="url(#soft)">
+      <polygon points="40,430 240,540 40,650" fill="var(--env-left)"/>
+      <polygon points="440,430 240,540 440,650" fill="var(--env-right)"/>
+      <polygon points="40,650 240,538 440,650" fill="var(--env-bottom)"/>
+    </g>
+    <path d="M40 430 L240 540 L440 430 M40 650 L240 538 L440 650" fill="none" stroke="var(--env-line)" stroke-width="1.5" stroke-linejoin="round"/>
+
+    <!-- closed flap (only visible while the envelope opens) -->
+    <g class="flap-closed">
+      <polygon points="40,430 440,430 240,545" fill="var(--env-flap)" stroke="var(--env-flap)" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="240" cy="512" r="15" fill="url(#gold)"/>
+      <path d="M240 520 C230 512 230 504 235.500 503 C238 502.500 240 505 240 506 C240 505 242 502.500 244.500 503 C250 504 250 512 240 520Z" fill="#fbf1cf"/>
+    </g>
+  </g>
+</svg>
+
+<button type="button" id="replay">Open again</button>
+
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var C = { green: "#2e9e5b", green2: "#1f7a4d", teal: "#3fb5a5", teal2: "#5bc0b0", navy: "#14307e", blue: "#4a66c8",
+            peri: "#7c8cdd", coral: "#eb6a4e", orange: "#f0732a", peach: "#f5b97f", pink: "#f06ba0", yellow: "#f7dc45", lemon: "#f8e06b" };
+
+  function el(tag, attrs, parent) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function stem(g, d, color) { el("path", { d: d, fill: "none", stroke: color || C.green, "stroke-width": 2.6, "stroke-linecap": "round" }, g); }
+  function leafShape(g, color, len, w, x, y, rot) {
+    var l = el("path", { d: "M0 0 C" + (-w) + " " + (-len * .25) + " " + (-w * .85) + " " + (-len * .7) + " 0 " + (-len) +
+      " C" + (w * .85) + " " + (-len * .7) + " " + w + " " + (-len * .25) + " 0 0Z", fill: color }, g);
+    if (x !== undefined) l.setAttribute("transform", "translate(" + x + " " + y + ") rotate(" + rot + ")");
+    return l;
+  }
+
+  var types = {
+    leaf: function (g, c) {
+      leafShape(g, c, 56, 13);
+      el("path", { d: "M0 -4 L0 -40", stroke: "rgba(0,0,0,.22)", "stroke-width": 1.4, "stroke-linecap": "round" }, g);
+    },
+    tulip: function (g, c) {
+      stem(g, "M0 0 C-3 -16 3 -32 0 -46");
+      leafShape(g, C.green2, 26, 8, 0, -10, -50);
+      el("path", { d: "M-11 -48 C-13 -62 -7 -70 0 -67 C7 -70 13 -62 11 -48 C6 -43 -6 -43 -11 -48Z", fill: c }, g);
+      el("path", { d: "M0 -67 C-2 -58 -2 -52 0 -46", stroke: "rgba(255,255,255,.35)", "stroke-width": 1.5, fill: "none" }, g);
+    },
+    flower5: function (g, c) {
+      stem(g, "M0 0 C4 -14 -4 -28 0 -42", C.lemon === c ? C.green : "#c9d23a");
+      leafShape(g, C.green2, 22, 7, 0, -16, 55);
+      for (var i = 0; i < 5; i++) {
+        var a = i * 72 * Math.PI / 180;
+        el("circle", { cx: Math.sin(a) * 8.5, cy: -49 - Math.cos(a) * 8.5, r: 7.2, fill: c }, g);
+      }
+      el("circle", { cx: 0, cy: -49, r: 3.4, fill: "#1a1a2e" }, g);
+    },
+    daffodil: function (g, c) {
+      stem(g, "M0 0 C-3 -14 3 -28 0 -42");
+      for (var i = 0; i < 6; i++) {
+        el("ellipse", { cx: 0, cy: -9, rx: 5.2, ry: 11, fill: c, transform: "translate(0 -50) rotate(" + (i * 60) + ")" }, g);
+      }
+      el("circle", { cx: 0, cy: -50, r: 6, fill: C.orange }, g);
+      el("circle", { cx: 0, cy: -50, r: 3, fill: "#f6a35a" }, g);
+    },
+    fern: function (g, c) {
+      el("path", { d: "M0 0 L0 -54", stroke: c, "stroke-width": 2.6, "stroke-linecap": "round" }, g);
+      for (var i = 1; i <= 6; i++) {
+        var y = -i * 8, w = 15 - i * 1.6;
+        el("path", { d: "M0 " + y + " L" + (-w) + " " + (y - 8) + " M0 " + y + " L" + w + " " + (y - 8),
+          stroke: c, "stroke-width": 4, "stroke-linecap": "round", fill: "none" }, g);
+      }
+    },
+    berry: function (g, c) {
+      stem(g, "M0 0 C-5 -18 5 -34 0 -50", C.teal);
+      var pts = [[-7, -54], [6, -50], [-6, -42], [8, -37], [-2, -63], [-8, -31], [7, -26]];
+      pts.forEach(function (p) { el("circle", { cx: p[0], cy: p[1], r: 5.2, fill: c }, g); });
+    }
+  };
+
+  // type, x, y, rotation, scale, color  (card coordinates, base of each flower at x,y)
+  var layout = [
+    ["fern", 108, 150, -38, .72, C.navy], ["flower5", 160, 132, -14, .78, C.coral], ["berry", 262, 134, 6, .8, C.pink],
+    ["leaf", 306, 132, 22, .8, C.teal], ["tulip", 350, 160, 42, .72, C.orange], ["fern", 360, 150, 48, .58, C.green],
+    ["leaf", 122, 190, -62, .72, C.green], ["daffodil", 126, 240, -76, .66, C.yellow], ["flower5", 128, 290, -70, .66, C.peri],
+    ["leaf", 118, 340, -100, .66, C.teal2], ["berry", 126, 380, -112, .72, C.peri],
+    ["flower5", 362, 206, 68, .7, C.blue], ["leaf", 366, 252, 82, .72, C.green2], ["tulip", 354, 304, 84, .62, C.peach],
+    ["leaf", 364, 362, 100, .62, C.lemon], ["flower5", 352, 396, 115, .64, C.peri],
+    ["leaf", 168, 438, -150, .8, C.teal], ["flower5", 120, 440, -125, .7, C.coral], ["fern", 236, 446, 180, .7, C.navy],
+    ["berry", 292, 440, 160, .8, C.pink], ["tulip", 334, 440, 140, .7, C.pink]
+  ];
+  var bars = [];
+
+  var host = document.getElementById("flowers");
+  bars.forEach(function (b, i) {
+    var g = el("g", { transform: "translate(" + b[0] + " " + b[1] + ") rotate(" + b[2] + ")" }, host);
+    var s = el("g", { "class": "shimmer", style: "--d:" + (i * .6) + "s" }, g);
+    el("rect", { x: -2.6, y: -b[3], width: 5.2, height: b[3], rx: 1, fill: "url(#gold)" }, s);
+  });
+  layout.forEach(function (f, i) {
+    var outer = el("g", { transform: "translate(" + f[1] + " " + f[2] + ") rotate(" + f[3] + ") scale(" + f[4] + ")" }, host);
+    var bloom = el("g", { "class": "bloom", style: "--i:" + i }, outer);
+    var sway = el("g", { "class": "sway", style: "--d:-" + ((i * 0.83) % 4.2).toFixed(2) + "s" }, bloom);
+    types[f[0]](sway, f[5]);
+  });
+
+  var scene = document.getElementById("scene");
+  function play() {
+    scene.classList.remove("go");
+    void scene.getBoundingClientRect();
+    scene.classList.add("go");
+  }
+  document.getElementById("replay").addEventListener("click", play);
+  scene.addEventListener("click", play);
+  scene.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); play(); } });
+  play();
+})();
+</script>
+
+</body></html>
